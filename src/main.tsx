@@ -1,0 +1,18 @@
+import '@fontsource-variable/literata/index.css';
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/jetbrains-mono/index.css';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from './App';
+import './styles/index.css';
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error('No existe el elemento #root en index.html');
+}
+
+createRoot(rootElement).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
