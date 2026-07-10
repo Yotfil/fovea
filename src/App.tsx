@@ -36,6 +36,8 @@ export function App() {
             </div>
           ))}
         </section>
+
+        <footer className="font-data text-data text-text-dim">v{__APP_VERSION__}</footer>
       </main>
     </div>
   );
