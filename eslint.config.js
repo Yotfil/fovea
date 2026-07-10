@@ -67,7 +67,7 @@ export default tseslint.config(
             },
             {
               from: { element: { types: 'ui' } },
-              allow: { to: { element: { types: { anyOf: ['ui', 'core', 'ports', 'content'] } } } },
+              allow: { to: { element: { types: { anyOf: ['ui', 'core', 'ports'] } } } },
             },
             {
               from: { element: { types: 'content' } },
