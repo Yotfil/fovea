@@ -7,8 +7,11 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
 
 ## Checklist Fase 1
 
-- [ ] 1. Scaffold: Vite + TS strict + Tailwind tokens + ESLint boundaries + CI
-- [ ] 2. Design tokens iniciales (paleta/tipografías propuestas, aprobación de Jef)
+- [x] 1. Scaffold: Vite + TS strict + Tailwind tokens + ESLint boundaries + CI
+- [x] 2. Design tokens iniciales (paleta/tipografías propuestas, aprobación de Jef)
+      — propuesta aprobada por Jef en la sesión 1; la calibración fina de los
+      hex se hará viendo la demo en pantalla (la demo de `App.tsx` muestra los
+      4 temas de lectura justo para eso)
 - [ ] 3. core/constants.ts
 - [ ] 4. core/configResolver (casos C1–C10)
 - [ ] 5. core/tokenizer (casos T1–T7)
@@ -25,12 +28,42 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
 
 ## Decisiones tomadas sobre la marcha
 
-(ninguna aún)
+- **Tailwind 3.4, no v4**: v4 es CSS-first y rompe "un único config JS como
+  fuente de tokens que NativeWind consume en RN" (docs/01). Revisar cuando
+  NativeWind soporte v4.
+- **Los primitivos viven en `src/styles/tokens.css`** (no en
+  `tailwind.config.ts`): un tema = un bloque en ese archivo; el Tailwind
+  config expone SOLO semánticos y **reemplaza** la paleta por defecto, así
+  ni hex ni `red-500` compilan en componentes.
+- **Valores de tema en español**: `data-theme="claro|oscuro"`,
+  `data-reading-theme="noche|papel|blanco|gris"`.
+- **Tipografías** (aprobadas por Jef): display **Literata** (tiene `tnum`,
+  verificado con fonttools — el dial de WPM puede usarla con
+  `tabular-nums`), cuerpo **Inter**, datos **JetBrains Mono**; self-hosted
+  vía Fontsource (PWA offline futura).
+- **React fijado a 18** (create-vite ya trae 19; docs/01 pide 18).
+  **TypeScript ~5.9** (typescript-eslint aún no soporta TS 7) y
+  **ESLint 9** (los plugins aún no soportan ESLint 10).
+- **Boundaries**: los archivos sueltos en la raíz de `src/` (main.tsx,
+  App.tsx…) quedan sin clasificar a propósito = composition root que puede
+  importar adapters. `ui` NO puede importar `content` (docs/01 regla 4:
+  el contenido llega a la UI por repos/ports); `content` sí puede importar
+  `core` (los seeds validarán con esquemas/tipos del core).
+- **`npm test` corre `vitest run`** (no watch); `npm run test:watch` para
+  TDD local.
 
 ## Próximo paso
 
-Sesión 1: scaffold (leer CLAUDE.md, docs/01 y docs/05 §5.2–5.4).
+Módulo 3: `core/constants.ts` (leer docs/02, sección de constantes).
+Módulos del core con casos cerrados: directo a TDD, sin Plan Mode.
 
 ## Trampas conocidas / no repetir
 
-(ninguna aún)
+- En esta máquina `npm install` puede fallar con EACCES en la caché
+  (`~/.npm`); usar `--cache` apuntando a un directorio temporal local.
+- Los temas de lectura NO definen `success`/`danger` (heredan del tema de
+  app): si el player llega a mostrar feedback de éxito/error, revisar
+  contraste (p. ej. app Oscuro + lectura Papel hereda verde claro sobre
+  crema).
+- El puerto 5173 puede estar ocupado por otro proyecto; Vite salta a 5174.
+  No matar procesos Vite con `pkill` (tumbó un server ajeno en la sesión 1).
