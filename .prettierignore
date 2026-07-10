@@ -1,0 +1,6 @@
+# Prettier solo formatea código; la documentación se escribe a mano.
+docs/
+CLAUDE.md
+dist/
+coverage/
+package-lock.json
