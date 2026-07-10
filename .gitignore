@@ -1,0 +1,25 @@
+# Dependencias
+node_modules/
+
+# Builds
+dist/
+coverage/
+
+# Entorno (secretos fuera del repo; .env.example sí se versiona)
+.env
+.env.local
+.env.*.local
+
+# Firebase local
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
