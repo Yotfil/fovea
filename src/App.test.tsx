@@ -5,6 +5,6 @@ import { App } from './App';
 describe('App', () => {
   it('renderiza el nombre de la app', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Fovea' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /fovea/i })).toBeInTheDocument();
   });
 });

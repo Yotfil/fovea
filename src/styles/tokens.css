@@ -1,0 +1,153 @@
+/*
+ * Tokens de Fovea — dos capas (docs/05 §5.2).
+ *
+ * Capa 1 (primitivos): paleta con hex nombrados, definida UNA sola vez aquí.
+ * Capa 2 (semánticos): cada tema es un bloque que mapea semánticos→primitivos.
+ *
+ * Los valores van como tripletas "R G B" (no hex) para que Tailwind pueda
+ * aplicar opacidad con rgb(var(--color-x) / alpha); el hex real va al lado.
+ * Los componentes NUNCA usan primitivos: solo clases semánticas de Tailwind.
+ * Agregar un tema = agregar un bloque en este archivo.
+ */
+
+:root {
+  /* — Primitivos — */
+
+  /* Neutros cálidos (app clara) */
+  --piedra-0: 255 255 255; /* #FFFFFF */
+  --piedra-50: 250 250 249; /* #FAFAF9 */
+  --piedra-100: 245 245 244; /* #F5F5F4 */
+  --piedra-200: 231 229 228; /* #E7E5E4 */
+  --piedra-400: 168 162 158; /* #A8A29E */
+  --piedra-500: 107 105 99; /* #6B6963 */
+  --piedra-600: 87 83 78; /* #57534E */
+  --piedra-900: 28 25 23; /* #1C1917 */
+  --piedra-950: 12 10 9; /* #0C0A09 */
+
+  /* Neutros fríos (app oscura y lectura Noche) */
+  --grafito-600: 42 42 48; /* #2A2A30 */
+  --grafito-700: 38 38 43; /* #26262B */
+  --grafito-800: 28 28 33; /* #1C1C21 */
+  --grafito-850: 23 23 26; /* #17171A */
+  --grafito-900: 19 19 22; /* #131316 */
+  --grafito-950: 14 14 16; /* #0E0E10 */
+
+  /* Neutros puros (lectura Blanco puro y Gris neutro) */
+  --neutro-50: 250 250 250; /* #FAFAFA */
+  --neutro-100: 229 229 229; /* #E5E5E5 */
+  --neutro-300: 190 190 190; /* #BEBEBE */
+  --neutro-350: 179 179 179; /* #B3B3B3 */
+  --neutro-500: 153 153 153; /* #999999 */
+  --neutro-600: 110 110 110; /* #6E6E6E */
+  --neutro-700: 77 77 77; /* #4D4D4D */
+  --neutro-850: 38 38 38; /* #262626 */
+  --neutro-900: 26 26 26; /* #1A1A1A */
+  --neutro-950: 17 17 17; /* #111111 */
+  --neutro-975: 10 10 10; /* #0A0A0A */
+
+  /* Crema y tinta (lectura Papel) */
+  --crema-50: 250 246 236; /* #FAF6EC */
+  --crema-100: 243 237 224; /* #F3EDE0 */
+  --crema-200: 226 218 202; /* #E2DACA */
+  --crema-300: 163 155 137; /* #A39B89 */
+  --tinta-600: 107 100 85; /* #6B6455 */
+  --tinta-800: 47 42 34; /* #2F2A22 */
+  --tinta-950: 23 20 14; /* #17140E */
+
+  /* Texto cálido tenue (lectura Noche) */
+  --humo-50: 239 233 220; /* #EFE9DC */
+  --humo-200: 201 194 180; /* #C9C2B4 */
+  --humo-400: 143 137 125; /* #8F897D */
+  --humo-600: 86 82 74; /* #56524A */
+
+  /* Rojo focal (la marca), calibrado por luminosidad del fondo */
+  --rojo-300: 255 97 89; /* #FF6159 — lectura Noche */
+  --rojo-350: 255 93 87; /* #FF5D57 — app Oscuro */
+  --rojo-500: 223 46 51; /* #DF2E33 — lectura Blanco puro */
+  --rojo-550: 217 58 62; /* #D93A3E — app Claro */
+  --rojo-700: 192 61 55; /* #C03D37 — lectura Papel */
+  --rojo-800: 166 61 58; /* #A63D3A — lectura Gris neutro, apagado */
+
+  /* Estados */
+  --verde-400: 74 222 128; /* #4ADE80 */
+  --verde-700: 21 128 61; /* #15803D */
+  --alerta-400: 248 113 113; /* #F87171 */
+  --alerta-700: 185 28 28; /* #B91C1C */
+}
+
+/* — Temas de app (data-theme en el contenedor raíz) — */
+
+/* :root da fallback seguro si aún no se aplicó data-theme */
+:root,
+[data-theme='claro'] {
+  --color-surface: var(--piedra-100);
+  --color-surface-raised: var(--piedra-0);
+  --color-text-primary: var(--piedra-900);
+  --color-text-secondary: var(--piedra-600);
+  --color-text-dim: var(--piedra-400);
+  --color-text-active: var(--piedra-950);
+  --color-accent-focal: var(--rojo-550);
+  --color-border: var(--piedra-200);
+  --color-success: var(--verde-700);
+  --color-danger: var(--alerta-700);
+}
+
+[data-theme='oscuro'] {
+  --color-surface: var(--grafito-900);
+  --color-surface-raised: var(--grafito-800);
+  --color-text-primary: var(--piedra-200);
+  --color-text-secondary: var(--piedra-400);
+  --color-text-dim: var(--piedra-500);
+  --color-text-active: var(--piedra-50);
+  --color-accent-focal: var(--rojo-350);
+  --color-border: var(--grafito-600);
+  --color-success: var(--verde-400);
+  --color-danger: var(--alerta-400);
+}
+
+/* — Temas de lectura (data-reading-theme en el contenedor del player/pacer) — */
+/* Solo redefinen lo visual de lectura; success/danger heredan del tema de app. */
+
+[data-reading-theme='noche'] {
+  --color-surface: var(--grafito-950);
+  --color-surface-raised: var(--grafito-850);
+  --color-text-primary: var(--humo-200);
+  --color-text-secondary: var(--humo-400);
+  --color-text-dim: var(--humo-600);
+  --color-text-active: var(--humo-50);
+  --color-accent-focal: var(--rojo-300);
+  --color-border: var(--grafito-700);
+}
+
+[data-reading-theme='papel'] {
+  --color-surface: var(--crema-100);
+  --color-surface-raised: var(--crema-50);
+  --color-text-primary: var(--tinta-800);
+  --color-text-secondary: var(--tinta-600);
+  --color-text-dim: var(--crema-300);
+  --color-text-active: var(--tinta-950);
+  --color-accent-focal: var(--rojo-700);
+  --color-border: var(--crema-200);
+}
+
+[data-reading-theme='blanco'] {
+  --color-surface: var(--piedra-0);
+  --color-surface-raised: var(--neutro-50);
+  --color-text-primary: var(--neutro-900);
+  --color-text-secondary: var(--neutro-700);
+  --color-text-dim: var(--neutro-500);
+  --color-text-active: var(--neutro-975);
+  --color-accent-focal: var(--rojo-500);
+  --color-border: var(--neutro-100);
+}
+
+[data-reading-theme='gris'] {
+  --color-surface: var(--neutro-350);
+  --color-surface-raised: var(--neutro-300);
+  --color-text-primary: var(--neutro-850);
+  --color-text-secondary: var(--neutro-700);
+  --color-text-dim: var(--neutro-600);
+  --color-text-active: var(--neutro-950);
+  --color-accent-focal: var(--rojo-800);
+  --color-border: var(--neutro-500);
+}
