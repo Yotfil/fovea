@@ -13,7 +13,7 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
       hex se hará viendo la demo en pantalla (la demo de `App.tsx` muestra los
       4 temas de lectura justo para eso)
 - [x] 3. core/constants.ts
-- [ ] 4. core/configResolver (casos C1–C10)
+- [x] 4. core/configResolver (casos C1–C10)
 - [ ] 5. core/tokenizer (casos T1–T7)
 - [ ] 6. core/duración de chunk (casos P1–P6)
 - [ ] 7. core/scheduler + puerto Clock (casos S1–S6)
@@ -56,9 +56,27 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
   Los umbrales de sesión válida (§2.5: 60 s / 200 palabras) se agregarán
   con el módulo 8 y el factor ORP (§2.6: 0.35) con el módulo 11.
 
+- **configResolver (módulo 4, decididos con Jef en la sesión 3):**
+  - En C7 (y todo choque de rango de la variable resuelta) se recalcula la
+    variable libre para mantener el WPM objetivo **exacto** (regla 2: "el
+    WPM objetivo es sagrado"); no se conserva el ancla del usuario.
+  - `Warning = { codigo, mensaje }`: `mensaje` en español listo para
+    mostrar al usuario; `codigo` estable para tests/UI
+    (`entrada-clampeada` | `resolucion-ajustada` | `wpm-inalcanzable`).
+  - `durationMs`/`wpm` resultantes pueden ser fraccionarios: no se
+    redondean, el WPM exacto manda.
+  - En la recuperación de la regla 2, si el chunk redondeado half-up deja
+    la duración exacta fuera de rango, se corrige al entero del otro lado
+    (ceil si la duración quedó corta, floor si larga). Con `Math.round` a
+    secas se declaraba inalcanzable un WPM alcanzable (p. ej. objetivo 650
+    con chunk=1) — lo detectó la revisión con subagente del cierre.
+  - Con los rangos actuales de constants.ts todo WPM de 60 a 1000 tiene
+    solución exacta; la rama `wpm-inalcanzable` queda como defensa por si
+    los rangos se recalibran (por eso no tiene test que la ejercite).
+
 ## Próximo paso
 
-Módulo 4: `core/configResolver` (leer docs/02 §2.1, casos C1–C10).
+Módulo 5: `core/tokenizer` (leer docs/02 §2.2, casos T1–T7).
 Módulos del core con casos cerrados: directo a TDD, sin Plan Mode.
 
 ## Trampas conocidas / no repetir
