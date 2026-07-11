@@ -12,7 +12,7 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
       — propuesta aprobada por Jef en la sesión 1; la calibración fina de los
       hex se hará viendo la demo en pantalla (la demo de `App.tsx` muestra los
       4 temas de lectura justo para eso)
-- [ ] 3. core/constants.ts
+- [x] 3. core/constants.ts
 - [ ] 4. core/configResolver (casos C1–C10)
 - [ ] 5. core/tokenizer (casos T1–T7)
 - [ ] 6. core/duración de chunk (casos P1–P6)
@@ -51,10 +51,14 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
   `core` (los seeds validarán con esquemas/tipos del core).
 - **`npm test` corre `vitest run`** (no watch); `npm run test:watch` para
   TDD local.
+- **Alcance de `core/constants.ts`** (decidido por Jef en la sesión 2):
+  SOLO rangos duros y multiplicadores de pausa (docs/02 §2.1 y §2.3).
+  Los umbrales de sesión válida (§2.5: 60 s / 200 palabras) se agregarán
+  con el módulo 8 y el factor ORP (§2.6: 0.35) con el módulo 11.
 
 ## Próximo paso
 
-Módulo 3: `core/constants.ts` (leer docs/02, sección de constantes).
+Módulo 4: `core/configResolver` (leer docs/02 §2.1, casos C1–C10).
 Módulos del core con casos cerrados: directo a TDD, sin Plan Mode.
 
 ## Trampas conocidas / no repetir
