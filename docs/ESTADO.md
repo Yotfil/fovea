@@ -17,7 +17,7 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
 - [x] 5. core/tokenizer (casos T1–T7)
 - [x] 6. core/duración de chunk (casos P1–P6)
 - [x] 7. core/scheduler + puerto Clock (casos S1–S6)
-- [ ] 8. core/sessionMetrics (casos M1–M7)
+- [x] 8. core/sessionMetrics (casos M1–M7)
 - [ ] 9. Ports + adapters Firebase (Auth, repos) + firestore.rules + emuladores
 - [ ] 10. UI: navegación y pestañas
 - [ ] 11. UI: player RSVP (panel en vivo, useLongPress, countdown)
@@ -140,16 +140,37 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
     `palabrasMaximas`) como base tokenización-independiente del avance neto que
     consumirá sessionMetrics.
 
+- **sessionMetrics (módulo 8, decididos con Jef en la sesión 7):**
+  - **Agregador PURO**, no acumulador con reloj (elegido por Jef ante la
+    disyuntiva): `calcularMetricas({ segments, completed }) → ResultadoSesion`.
+    `Segmento = { configSnapshot: EngineConfig; palabrasNetas; tiempoActivoMs }`;
+    `ResultadoSesion = { effectiveWpm, palabrasNetasTotales,
+    tiempoActivoTotalMs, valida, completed }`. El scheduler (o la composición)
+    mide `tiempoActivoMs` sin pausas ni countdowns y entrega `palabrasNetas` =
+    posición máxima; sessionMetrics NO consume `Clock`.
+  - Consecuencia en los tests: cada caso M construye segmentos directamente.
+    **M7** (pausa excluida) se vuelve trivial a este nivel —la pausa nunca entra
+    en `tiempoActivoMs`—; la exclusión real de pausas la probará el scheduler/
+    composición al medir el tiempo, no este agregador. **M3** se prueba como un
+    segmento cuyo `palabrasNetas` ya es la posición máxima (S3 cubre el no-doble-
+    conteo en el scheduler).
+  - `effectiveWpm = palabrasNetasTotales × 60000 / tiempoActivoTotalMs`, **sin
+    redondear** (exactitud manda, como configResolver/chunkDuration). M2 usa
+    `toBeCloseTo(285.714, 3)`.
+  - `valida` exige AMBAS con `>=` inclusivo (límites exactos 60000ms/200 son
+    válidos). Sesión sin segmentos → `effectiveWpm=0` (guarda de división por
+    cero) y `valida=false`.
+  - Umbrales `SESION_VALIDA_MS_MIN=60000` y `SESION_VALIDA_PALABRAS_MIN=200`
+    agregados a `constants.ts` (pendientes desde el módulo 3).
+
 ## Próximo paso
 
-Módulo 8: `core/sessionMetrics` (leer docs/02 §2.5, casos M1–M7). Calcula el
-WPM efectivo (palabras netas ÷ tiempo activo, excluyendo pausas y countdowns),
-maneja segmentos (un tramo por config constante; cada `cambiarConfig` cierra
-uno) y decide si la sesión es **válida** (≥60s activos Y ≥200 palabras netas).
-Consume la señal `onCerrarSegmento` y `progreso().palabrasMaximas` que ya
-expone el scheduler (avance neto por posición máxima, no doble conteo). Aquí se
-agregan a `constants.ts` los umbrales de sesión válida (§2.5: 60s / 200
-palabras), pendientes desde el módulo 3. Casos cerrados → directo a TDD.
+Módulo 9: **Ports + adapters Firebase** (leer docs/03). Auth + repos, más
+`firestore.rules` (contenido read-only autenticado; datos de usuario scoped a
+`request.auth.uid`) y emuladores. Aquí `adapters/web` implementará el puerto
+`Clock` que el scheduler consume (pendiente desde el módulo 7). Cierra el core
+de Fase 1: los siguientes módulos (10–15) ya son UI/PWA. Es tarea estructural
+multi-archivo → **abrir con Plan Mode** tras leer docs/03, no directo a TDD.
 
 ## Trampas conocidas / no repetir
 

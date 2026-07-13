@@ -21,3 +21,8 @@ export const UMBRAL_PALABRA_LARGA = 12; // caracteres a partir de los cuales una
 // Timing calibrable: se muestra cada paso durante DURACION_CUENTA_REGRESIVA_MS.
 export const PASOS_CUENTA_REGRESIVA = 3; // 3 · 2 · 1
 export const DURACION_CUENTA_REGRESIVA_MS = 1000; // ms por paso
+
+// Umbrales de sesión válida (docs/02 §2.5). Una sesión se persiste solo si
+// cumple AMBOS: tiempo activo suficiente Y palabras netas suficientes.
+export const SESION_VALIDA_MS_MIN = 60000; // 60 s de tiempo activo
+export const SESION_VALIDA_PALABRAS_MIN = 200; // palabras netas
