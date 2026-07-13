@@ -60,6 +60,14 @@ El scheduler **no** usa `setTimeout` a pelo. Usa un puerto `Clock`:
 - Tests: reloj falso que avanza a voluntad (`advance(ms)`), lo que hace el
   timing 100% determinista y testeable.
 
+> **Dónde vive la interfaz.** Como el scheduler (en `core/`) consume el
+> puerto y la regla 1 prohíbe que `core/` importe de `ports/`, la interfaz
+> canónica de `Clock` vive en `core/scheduler/Clock.ts` (la posee quien la
+> consume; inversión de dependencias). `ports/Clock.ts` la **re-exporta**
+> (`ports → core` sí está permitido) para catalogarla junto a los demás
+> puertos sin crear el ciclo `core ↔ ports`. El adapter `adapters/web` la
+> implementa.
+
 ## Despliegue
 
 - **Principal: Firebase Hosting.**

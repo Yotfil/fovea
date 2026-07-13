@@ -16,3 +16,8 @@ export const MULTIPLICADOR_FIN_DE_FRASE = 2.0; // termina en . ? ! …
 export const MULTIPLICADOR_FIN_DE_PARRAFO = 2.5; // sustituye al de fin de frase, no se acumula
 export const MULTIPLICADOR_PALABRA_LARGA = 1.3; // acumulable; aplica solo con chunkSize=1
 export const UMBRAL_PALABRA_LARGA = 12; // caracteres a partir de los cuales una palabra es "larga"
+
+// Cuenta regresiva del scheduler (docs/02 §2.4), al iniciar y al reanudar.
+// Timing calibrable: se muestra cada paso durante DURACION_CUENTA_REGRESIVA_MS.
+export const PASOS_CUENTA_REGRESIVA = 3; // 3 · 2 · 1
+export const DURACION_CUENTA_REGRESIVA_MS = 1000; // ms por paso

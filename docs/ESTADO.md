@@ -16,7 +16,7 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
 - [x] 4. core/configResolver (casos C1–C10)
 - [x] 5. core/tokenizer (casos T1–T7)
 - [x] 6. core/duración de chunk (casos P1–P6)
-- [ ] 7. core/scheduler + puerto Clock (casos S1–S6)
+- [x] 7. core/scheduler + puerto Clock (casos S1–S6)
 - [ ] 8. core/sessionMetrics (casos M1–M7)
 - [ ] 9. Ports + adapters Firebase (Auth, repos) + firestore.rules + emuladores
 - [ ] 10. UI: navegación y pestañas
@@ -110,16 +110,46 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
     `CIERRES_ENVOLVENTES`) **locales al módulo**, igual criterio que el
     tokenizer (constants.ts solo rangos/multiplicadores).
 
+- **scheduler + puerto Clock (módulo 7, decididos con Jef en la sesión 6):**
+  - **Interfaz `Clock` canónica en `core/scheduler/Clock.ts`** (la posee quien
+    la consume; DIP). `ports/Clock.ts` la **re-exporta** (`ports→core` sí se
+    permite) para catalogar el puerto sin el ciclo `core↔ports` que prohíbe la
+    regla 1 de boundaries. `adapters/web` la implementará (módulo 9). Anotado
+    en docs/01. `Clock = { ahora(), agendar(cb, ms) → id, cancelar(id) }`.
+  - **`crearScheduler(texto, config, clock, callbacks)` recibe el texto crudo**
+    (no `Chunk[]`) y tokeniza dentro (reusa `tokenizar`), para poder
+    re-tokenizar en vivo al cambiar `chunkSize` (S5) sin cortar la
+    reproducción. No es función pura: es una máquina de estados
+    (`idle→countdown→playing⇄paused→finished`).
+  - **Cuenta regresiva** = prefijo fijo de `PASOS × DURACION` (3×1000ms) antes
+    de `playing`, al iniciar y al reanudar (nuevas constantes en constants.ts).
+    Retroceder/reiniciar NO disparan countdown (solo la spec lo pide al iniciar
+    y reanudar). Los tiempos de la spec (t=0,400…) son relativos al arranque de
+    `playing`.
+  - **Drift (S6)**: cada chunk tiene un tiempo absoluto esperado
+    `T_{i+1}=T_i+d_i`; se agenda `retraso=max(0, T_{i+1}−clock.ahora())`, así el
+    jitter no se acumula. El reloj falso del test registra los objetivos
+    absolutos agendados para verificarlo.
+  - **Cambio de config en vivo**: emite `onCerrarSegmento()` (para métricas,
+    módulo 8) y aplica **desde el siguiente chunk**. Si cambia `chunkSize`,
+    guarda una re-tokenización pendiente que se consume al terminar el chunk en
+    curso (reanuda en el primer chunk con una palabra no mostrada; puede
+    re-mostrar alguna, el avance neto usa `palabrasMaximas`). Si solo cambia la
+    duración, no re-tokeniza.
+  - El scheduler expone `progreso()` (`indiceActual`, `palabrasMostradas`,
+    `palabrasMaximas`) como base tokenización-independiente del avance neto que
+    consumirá sessionMetrics.
+
 ## Próximo paso
 
-Módulo 7: `core/scheduler` + puerto `Clock` (leer docs/02 §2.4, casos S1–S6).
-Consume la lista de chunks + `EngineConfig` + el puerto `Clock` (nunca
-`setTimeout` directo en core) y emite `showChunk(chunk, durationMs)` usando
-`duracionChunk` del módulo 6. Es el primer módulo con **puerto**: define
-`Clock` y un Clock falso para tests. Ojo con la corrección de drift (S6:
-agenda contra tiempo absoluto esperado, no acumulado). Casos cerrados →
-directo a TDD, pero al ser estructural (puerto nuevo) evaluar un mini Plan
-Mode primero.
+Módulo 8: `core/sessionMetrics` (leer docs/02 §2.5, casos M1–M7). Calcula el
+WPM efectivo (palabras netas ÷ tiempo activo, excluyendo pausas y countdowns),
+maneja segmentos (un tramo por config constante; cada `cambiarConfig` cierra
+uno) y decide si la sesión es **válida** (≥60s activos Y ≥200 palabras netas).
+Consume la señal `onCerrarSegmento` y `progreso().palabrasMaximas` que ya
+expone el scheduler (avance neto por posición máxima, no doble conteo). Aquí se
+agregan a `constants.ts` los umbrales de sesión válida (§2.5: 60s / 200
+palabras), pendientes desde el módulo 3. Casos cerrados → directo a TDD.
 
 ## Trampas conocidas / no repetir
 
