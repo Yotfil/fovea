@@ -9,6 +9,8 @@ import {
   MULTIPLICADOR_FIN_DE_PARRAFO,
   MULTIPLICADOR_PALABRA_LARGA,
   MULTIPLICADOR_PAUSA_MENOR,
+  SESION_VALIDA_MS_MIN,
+  SESION_VALIDA_PALABRAS_MIN,
   UMBRAL_PALABRA_LARGA,
   WPM_MAX,
   WPM_MIN,
@@ -72,5 +74,15 @@ describe('multiplicadores de pausa (docs/02 §2.3)', () => {
   it('las pausas escalan con la jerarquía: menor < fin de frase < fin de párrafo', () => {
     expect(MULTIPLICADOR_PAUSA_MENOR).toBeLessThan(MULTIPLICADOR_FIN_DE_FRASE);
     expect(MULTIPLICADOR_FIN_DE_FRASE).toBeLessThan(MULTIPLICADOR_FIN_DE_PARRAFO);
+  });
+});
+
+describe('umbrales de sesión válida (docs/02 §2.5)', () => {
+  it('exige al menos 60 s de tiempo activo', () => {
+    expect(SESION_VALIDA_MS_MIN).toBe(60000);
+  });
+
+  it('exige al menos 200 palabras netas', () => {
+    expect(SESION_VALIDA_PALABRAS_MIN).toBe(200);
   });
 });
