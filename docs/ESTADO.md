@@ -14,7 +14,7 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
       4 temas de lectura justo para eso)
 - [x] 3. core/constants.ts
 - [x] 4. core/configResolver (casos C1–C10)
-- [ ] 5. core/tokenizer (casos T1–T7)
+- [x] 5. core/tokenizer (casos T1–T7)
 - [ ] 6. core/duración de chunk (casos P1–P6)
 - [ ] 7. core/scheduler + puerto Clock (casos S1–S6)
 - [ ] 8. core/sessionMetrics (casos M1–M7)
@@ -74,9 +74,24 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
     solución exacta; la rama `wpm-inalcanzable` queda como defensa por si
     los rangos se recalibran (por eso no tiene test que la ejercite).
 
+- **tokenizer (módulo 5, decididos con Jef en la sesión 4):**
+  - `Chunk` mínimo: `{ tokens: string[]; endOfParagraph: boolean }`, sin
+    campo `text` derivado. El módulo 6 saca el último token con
+    `tokens[tokens.length-1]` y el chunkSize con `tokens.length`; la UI hace
+    `tokens.join(' ')`.
+  - `tokenizar(texto, chunkSize)` toma el chunkSize explícito (viene del
+    `EngineConfig` del configResolver); no tiene default.
+  - Sets de puntuación (`FINALES_DE_FRASE`, `CIERRES_ENVOLVENTES`) quedan
+    **locales al módulo**, no en constants.ts (que por decisión previa es
+    solo rangos/multiplicadores).
+  - `endOfParagraph` se marca en el último chunk de cada párrafo **menos el
+    último del texto** (no hay salto tras el final): coincide con T3.
+
 ## Próximo paso
 
-Módulo 5: `core/tokenizer` (leer docs/02 §2.2, casos T1–T7).
+Módulo 6: `core/duración de chunk` (leer docs/02 §2.3, casos P1–P6).
+Consume el último token del chunk + la marca `endOfParagraph` que produce el
+tokenizer, y los multiplicadores ya definidos en `constants.ts`.
 Módulos del core con casos cerrados: directo a TDD, sin Plan Mode.
 
 ## Trampas conocidas / no repetir
@@ -89,3 +104,7 @@ Módulos del core con casos cerrados: directo a TDD, sin Plan Mode.
   crema).
 - El puerto 5173 puede estar ocupado por otro proyecto; Vite salta a 5174.
   No matar procesos Vite con `pkill` (tumbó un server ajeno en la sesión 1).
+- El tokenizer cierra frase con los cierres envolventes que lista la spec
+  (`»`, `"`, `)`), NO con comillas tipográficas de cierre `”` `’`. Si el
+  contenido real (docs/07) las usa y una frase no corta donde debería,
+  ampliar `CIERRES_ENVOLVENTES` en `tokenizar.ts` (y confirmar con la spec).
