@@ -1,0 +1,1 @@
+export { duracionChunk } from './duracionChunk';
