@@ -15,7 +15,7 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
 - [x] 3. core/constants.ts
 - [x] 4. core/configResolver (casos C1–C10)
 - [x] 5. core/tokenizer (casos T1–T7)
-- [ ] 6. core/duración de chunk (casos P1–P6)
+- [x] 6. core/duración de chunk (casos P1–P6)
 - [ ] 7. core/scheduler + puerto Clock (casos S1–S6)
 - [ ] 8. core/sessionMetrics (casos M1–M7)
 - [ ] 9. Ports + adapters Firebase (Auth, repos) + firestore.rules + emuladores
@@ -87,12 +87,39 @@ cierre de cada módulo. Es la memoria de trabajo del proyecto.
   - `endOfParagraph` se marca en el último chunk de cada párrafo **menos el
     último del texto** (no hay salto tras el final): coincide con T3.
 
+- **duración de chunk (módulo 6, decididos con Jef en la sesión 5):**
+  - Firma `duracionChunk(chunk: Chunk, duracionBaseMs: number): number`. El
+    `chunkSize` se lee de `chunk.tokens.length` y el último token de
+    `chunk.tokens.at(-1)` (contrato del módulo 5); no recibe el chunkSize
+    del config aparte.
+  - Multiplicador de pausa **excluyente** (gana el más fuerte):
+    `endOfParagraph` ×2.5 → fin de frase ×2.0 → pausa menor ×1.5 → ×1.0. El
+    bonus de palabra larga ×1.3 **sí** se acumula sobre él.
+  - `endOfParagraph` **domina siempre**: aunque el token termine en coma, es
+    ×2.5 y no combina con ×1.5 (sustituye, no acumula).
+  - Palabra larga = `tokens.length === 1` **y** longitud del token en crudo
+    (con puntuación pegada) `> 12`. Se mide el token completo, no la palabra
+    sin el signo: es lo más simple y solo afectaría a una palabra de
+    exactamente 12 letras + signo.
+  - **No se redondea** la duración (coherente con configResolver: la exactitud
+    manda, el scheduler agenda contra tiempo absoluto). Consecuencia: P6
+    (400×1.5×1.3) arrastra residuo IEEE754 (780.0000000000001), así que ese
+    test usa `toBeCloseTo(780, 6)` en vez de `toBe`; los demás P-casos son
+    exactos con `toBe`.
+  - Sets de puntuación (`FINALES_DE_FRASE`, `PAUSAS_MENORES`,
+    `CIERRES_ENVOLVENTES`) **locales al módulo**, igual criterio que el
+    tokenizer (constants.ts solo rangos/multiplicadores).
+
 ## Próximo paso
 
-Módulo 6: `core/duración de chunk` (leer docs/02 §2.3, casos P1–P6).
-Consume el último token del chunk + la marca `endOfParagraph` que produce el
-tokenizer, y los multiplicadores ya definidos en `constants.ts`.
-Módulos del core con casos cerrados: directo a TDD, sin Plan Mode.
+Módulo 7: `core/scheduler` + puerto `Clock` (leer docs/02 §2.4, casos S1–S6).
+Consume la lista de chunks + `EngineConfig` + el puerto `Clock` (nunca
+`setTimeout` directo en core) y emite `showChunk(chunk, durationMs)` usando
+`duracionChunk` del módulo 6. Es el primer módulo con **puerto**: define
+`Clock` y un Clock falso para tests. Ojo con la corrección de drift (S6:
+agenda contra tiempo absoluto esperado, no acumulado). Casos cerrados →
+directo a TDD, pero al ser estructural (puerto nuevo) evaluar un mini Plan
+Mode primero.
 
 ## Trampas conocidas / no repetir
 
